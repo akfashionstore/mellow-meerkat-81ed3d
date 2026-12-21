@@ -1,1 +1,371 @@
-sb_publishable__Vz3I4QnWbb3CeWyVpIOZw_BXPCZWav
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AK Fashion Store</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{background:#000;padding:18px;text-align:center;border-bottom:2px solid #d4af37}
+header h1{color:#d4af37;margin:0}
+header p{color:#ddd;margin:6px}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px;background:#191919}
+button{background:#d4af37;color:#000;border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:pointer;margin:3px}
+button:hover{background:#f3d56b}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#222;color:white;border:1px solid #777;border-radius:5px}
+.container{max-width:1100px;margin:auto;padding:15px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:15px}
+.card{background:#202020;border:1px solid #9b7b20;border-radius:9px;padding:10px}
+.card img{width:100%;height:190px;object-fit:cover;border-radius:6px;background:#333}
+.price{color:#e6c34b;font-weight:bold}
+.panel{background:#1c1c1c;padding:15px;border:1px solid #9b7b20;border-radius:8px;margin:15px 0}
+h2,h3{color:#e6c34b}
+.hidden{display:none}
+small{color:#bbb}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AK FASHION STORE</h1>
+<p>All Fashion Products | Delivery All Pakistan</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('cart')">Cart (<span id="cartCount">0</span>)</button>
+<button onclick="show('checkout')">Checkout</button>
+<button onclick="show('admin')">Admin</button>
+</nav>
+
+<div class="container">
+
+<section id="home">
+<h2>Our Products</h2>
+<div id="products" class="products">Loading products...</div>
+</section>
+
+<section id="cart" class="hidden">
+<h2>Shopping Cart</h2>
+<div id="cartItems"></div>
+<h3 id="cartTotal">Total: Rs. 0</h3>
+<button onclick="show('checkout')">Proceed to Checkout</button>
+</section>
+
+<section id="checkout" class="hidden">
+<h2>Customer Checkout</h2>
+<div class="panel">
+<input id="customerName" placeholder="Your Full Name">
+<input id="customerPhone" placeholder="Mobile Number">
+<textarea id="customerAddress" placeholder="Complete Delivery Address"></textarea>
+<select id="payment">
+<option value="">Select Payment Method</option>
+<option>Bank Account</option>
+<option>EasyPaisa</option>
+<option>SadaPay</option>
+<option>JazzCash</option>
+</select>
+<input id="paymentReference" placeholder="Payment Transaction ID (if available)">
+<textarea id="customerNote" placeholder="Order Note (optional)"></textarea>
+<button onclick="placeOrder()">Place Order</button>
+<p id="orderMessage"></p>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<h2>Admin Panel</h2>
+<div class="panel" id="loginPanel">
+<input id="adminEmail" type="email" placeholder="Admin Email">
+<input id="adminPassword" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="adminPanel" class="hidden">
+<button onclick="logout()">Logout</button>
+<h3>Add / Edit Product</h3>
+<input id="productId" type="hidden">
+<input id="productName" placeholder="Product Name">
+<input id="productCategory" placeholder="Category">
+<textarea id="productDescription" placeholder="Description"></textarea>
+<input id="productPrice" type="number" placeholder="Price in PKR">
+<label>Product Photo</label>
+<input id="productPhoto" type="file" accept="image/*">
+<input id="productImage" placeholder="Or paste Image URL">
+<button onclick="saveProduct()">Save Product</button>
+<p id="productMessage"></p>
+
+<h3>Manage Products</h3>
+<div id="adminProducts"></div>
+
+<h3>Customer Orders</h3>
+<button onclick="loadOrders()">Refresh Orders</button>
+<div id="orders"></div>
+</div>
+</section>
+
+</div>
+
+<footer>© AK Fashion Store | All Rights Reserved</footer>
+
+<script>
+const SUPABASE_URL = "https://roglvrkvaxjfecusvlvx.supabase.co";
+const SUPABASE_KEY = "sb_publishable__Vz3I4QnWbb3CeWyVpIOZw_BXPCZWav";
+const ADMIN_EMAIL = "duckygaming039@gmail.com";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let cart = [];
+let products = [];
+let currentUser = null;
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="cart") renderCart();
+if(id==="admin") checkAdmin();
+}
+
+function money(n){
+return "Rs. "+Number(n||0).toLocaleString("en-PK");
+}
+
+async function loadProducts(){
+const {data,error}=await db.from("products")
+.select("*").eq("is_active",true).order("created_at",{ascending:false});
+if(error){
+document.getElementById("products").innerText="Products load nahi ho sake. Supabase settings check karein.";
+return;
+}
+products=data||[];
+renderProducts();
+}
+
+function renderProducts(){
+const box=document.getElementById("products");
+box.innerHTML="";
+if(!products.length){box.innerHTML="<p>Abhi products available nahi hain.</p>";return;}
+products.forEach(p=>{
+box.innerHTML+=`
+<div class="card">
+<img src="${escapeAttr(p.image_url||"")}" alt="Product">
+<h3>${escapeHtml(p.name)}</h3>
+<p>${escapeHtml(p.description||"")}</p>
+<p class="price">${money(p.price)}</p>
+<button onclick="addCart('${p.id}')">Buy Now</button>
+</div>`;
+});
+}
+
+function escapeHtml(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escapeAttr(s){return escapeHtml(s);}
+
+function addCart(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+const old=cart.find(x=>x.id===id);
+if(old)old.qty++;
+else cart.push({...p,qty:1});
+document.getElementById("cartCount").innerText=cart.reduce((a,x)=>a+x.qty,0);
+alert("Product cart mein add ho gaya!");
+show("cart");
+}
+
+function renderCart(){
+const box=document.getElementById("cartItems");
+box.innerHTML="";
+if(!cart.length){box.innerHTML="<p>Your cart is empty.</p>";}
+cart.forEach(p=>{
+box.innerHTML+=`<div class="panel">
+<b>${escapeHtml(p.name)}</b> — ${money(p.price)} × ${p.qty}
+<button onclick="changeQty('${p.id}',-1)">-</button>
+<button onclick="changeQty('${p.id}',1)">+</button>
+<button onclick="removeCart('${p.id}')">Remove</button>
+</div>`;
+});
+document.getElementById("cartTotal").innerText="Total: "+money(cart.reduce((a,p)=>a+Number(p.price)*p.qty,0));
+}
+
+function changeQty(id,n){
+const p=cart.find(x=>x.id===id);
+if(!p)return;
+p.qty+=n;
+if(p.qty<=0)cart=cart.filter(x=>x.id!==id);
+document.getElementById("cartCount").innerText=cart.reduce((a,x)=>a+x.qty,0);
+renderCart();
+}
+function removeCart(id){
+cart=cart.filter(x=>x.id!==id);
+document.getElementById("cartCount").innerText=cart.reduce((a,x)=>a+x.qty,0);
+renderCart();
+}
+
+async function placeOrder(){
+if(!cart.length){alert("Cart empty hai.");return;}
+const name=document.getElementById("customerName").value.trim();
+const phone=document.getElementById("customerPhone").value.trim();
+const address=document.getElementById("customerAddress").value.trim();
+const payment=document.getElementById("payment").value;
+if(!name||!phone||!address||!payment){
+alert("Name, phone, address aur payment method zaroor bharein.");
+return;
+}
+const total=cart.reduce((a,p)=>a+Number(p.price)*p.qty,0);
+const order={
+customer_name:name,
+phone:phone,
+address:address,
+payment_method:payment,
+payment_reference:document.getElementById("paymentReference").value.trim(),
+note:document.getElementById("customerNote").value.trim(),
+items:cart.map(p=>({id:p.id,name:p.name,price:p.price,qty:p.qty})),
+total:total,
+status:"Pending"
+};
+const {error}=await db.from("orders").insert(order);
+if(error){
+document.getElementById("orderMessage").innerText="Order save nahi hua: "+error.message;
+return;
+}
+cart=[];
+document.getElementById("cartCount").innerText="0";
+document.getElementById("orderMessage").innerText="Thank you! Aapka order receive ho gaya.";
+renderCart();
+}
+
+async function login(){
+const email=document.getElementById("adminEmail").value.trim();
+const password=document.getElementById("adminPassword").value;
+if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+document.getElementById("loginMessage").innerText="Admin email allowed nahi hai.";
+return;
+}
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error){
+document.getElementById("loginMessage").innerText=error.message;
+return;
+}
+currentUser=data.user;
+checkAdmin();
+}
+
+async function checkAdmin(){
+const {data}=await db.auth.getSession();
+currentUser=data.session?.user||null;
+const allowed=currentUser&&currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+document.getElementById("loginPanel").classList.toggle("hidden",!!allowed);
+document.getElementById("adminPanel").classList.toggle("hidden",!allowed);
+if(allowed){
+loadAdminProducts();
+loadOrders();
+}
+}
+
+async function logout(){
+await db.auth.signOut();
+currentUser=null;
+checkAdmin();
+}
+
+async function saveProduct(){
+if(!currentUser){alert("Admin login required.");return;}
+const name=document.getElementById("productName").value.trim();
+const category=document.getElementById("productCategory").value.trim();
+const description=document.getElementById("productDescription").value.trim();
+const price=Number(document.getElementById("productPrice").value);
+let image_url=document.getElementById("productImage").value.trim();
+if(!name||!price){alert("Product name aur price zaroori hain.");return;}
+
+const file=document.getElementById("productPhoto").files[0];
+if(file){
+const safeName=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const {error:uploadError}=await db.storage.from("products").upload(safeName,file,{upsert:true});
+if(uploadError){
+document.getElementById("productMessage").innerText=uploadError.message;
+return;
+}
+const {data}=db.storage.from("products").getPublicUrl(safeName);
+image_url=data.publicUrl;
+}
+const id=document.getElementById("productId").value;
+const record={name,category,description,price,image_url,is_active:true};
+let result;
+if(id) result=await db.from("products").update(record).eq("id",id);
+else result=await db.from("products").insert(record);
+if(result.error){
+document.getElementById("productMessage").innerText=result.error.message;
+return;
+}
+document.getElementById("productMessage").innerText="Product save ho gaya!";
+clearProductForm();
+loadProducts();
+loadAdminProducts();
+}
+
+function clearProductForm(){
+["productId","productName","productCategory","productDescription","productPrice","productImage"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("productPhoto").value="";
+}
+
+async function loadAdminProducts(){
+const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+if(error){document.getElementById("adminProducts").innerText=error.message;return;}
+const box=document.getElementById("adminProducts");
+box.innerHTML="";
+(data||[]).forEach(p=>{
+box.innerHTML+=`<div class="panel">
+<b>${escapeHtml(p.name)}</b> — ${money(p.price)}
+<button onclick="editProduct('${p.id}')">Edit</button>
+<button onclick="deleteProduct('${p.id}')">Delete</button>
+</div>`;
+});
+}
+
+async function editProduct(id){
+const {data,error}=await db.from("products").select("*").eq("id",id).single();
+if(error){alert(error.message);return;}
+document.getElementById("productId").value=data.id;
+document.getElementById("productName").value=data.name||"";
+document.getElementById("productCategory").value=data.category||"";
+document.getElementById("productDescription").value=data.description||"";
+document.getElementById("productPrice").value=data.price||"";
+document.getElementById("productImage").value=data.image_url||"";
+window.scrollTo(0,document.getElementById("productName").offsetTop);
+}
+
+async function deleteProduct(id){
+if(!confirm("Kya product delete karna hai?"))return;
+const {error}=await db.from("products").delete().eq("id",id);
+if(error){alert(error.message);return;}
+loadProducts();
+loadAdminProducts();
+}
+
+async function loadOrders(){
+if(!currentUser)return;
+const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
+const box=document.getElementById("orders");
+if(error){box.innerText="Orders load nahi huay: "+error.message;return;}
+box.innerHTML="";
+(data||[]).forEach(o=>{
+box.innerHTML+=`<div class="panel">
+<h3>Order: ${escapeHtml(o.customer_name)}</h3>
+<p>Phone: ${escapeHtml(o.phone)}</p>
+<p>Address: ${escapeHtml(o.address)}</p>
+<p>Payment: ${escapeHtml(o.payment_method)}</p>
+<p>Total: ${money(o.total)}</p>
+<p>Status: ${escapeHtml(o.status)}</p>
+<p>Items: ${escapeHtml(JSON.stringify(o.items))}</p>
+</div>`;
+});
+}
+
+loadProducts();
+</script>
+</body>
+</html>
