@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +12,7 @@ header{background:#080808;padding:18px;text-align:center;border-bottom:2px solid
 h1,.gold,label{color:#d4af37}
 nav{display:flex;justify-content:center;flex-wrap:wrap;padding:12px}
 button{background:#d4af37;color:#111;border:0;padding:11px 15px;border-radius:6px;font-weight:bold;margin:4px;cursor:pointer}
+button:disabled{opacity:.6}
 .secondary{background:#333;color:white}
 input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;background:#222;color:white;border:1px solid #555;border-radius:6px}
 .container{max-width:1000px;margin:auto;padding:15px}
@@ -28,87 +28,68 @@ hr{border-color:#444}
 </style>
 </head>
 <body>
-
 <header>
 <h1>AK FASHION STORE</h1>
 <p>All Fashion Products | Delivery All Pakistan</p>
 </header>
-
 <nav>
 <button onclick="show('home')">Home</button>
 <button onclick="show('cart')">Cart (<span id="cartCount">0</span>)</button>
 <button onclick="show('checkout')">Checkout</button>
 <button onclick="show('admin')">Admin</button>
 </nav>
-
 <div class="container">
-
 <section id="home">
 <h2 class="gold">Our Products</h2>
 <div id="products">Loading products...</div>
 </section>
-
 <section id="cart" class="hidden">
 <h2 class="gold">Shopping Cart</h2>
 <div id="cartItems"></div>
 <h3 id="cartTotal"></h3>
 <button onclick="show('checkout')">Proceed to Checkout</button>
 </section>
-
 <section id="checkout" class="hidden">
 <h2 class="gold">Checkout</h2>
 <div id="checkoutItems"></div>
-
 <form id="orderForm">
 <label>Full Name *</label>
 <input id="customerName" required maxlength="100">
-
 <label>Mobile Number *</label>
 <input id="customerPhone" type="tel" required maxlength="20" placeholder="03XXXXXXXXX">
-
 <label>District *</label>
 <input id="district" required placeholder="Your District">
-
 <label>City *</label>
 <input id="city" required placeholder="Your City">
-
 <label>Street / House / Mohalla *</label>
 <textarea id="street" required placeholder="House number, street, mohalla"></textarea>
-
 <label>Payment Method *</label>
 <select id="paymentMethod" required>
 <option value="">Select Payment</option>
-<option>EasyPaisa</option>
-<option>JazzCash</option>
-<option>SadaPay</option>
-<option>Bank Account</option>
-<option>COD</option>
+<option value="EasyPaisa">EasyPaisa</option>
+<option value="JazzCash">JazzCash</option>
+<option value="SadaPay">SadaPay</option>
+<option value="Bank Account">Bank Account</option>
+<option value="COD">Cash on Delivery (COD)</option>
 </select>
-
 <div id="accountDetails"></div>
-
 <div id="proofArea" class="hidden">
 <label>Payment Screenshot *</label>
 <input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp">
 <p class="small">Maximum 5MB. Online payment only.</p>
 </div>
-
 <label>Order Note (Optional)</label>
 <textarea id="orderNote"></textarea>
-
 <div class="card">
 <p>Product Subtotal: <b id="checkoutSubtotal"></b></p>
 <p>Delivery Charges: <b id="checkoutDelivery">Courier se confirm honge</b></p>
 <h3 id="checkoutTotal"></h3>
 </div>
-
 <button id="placeOrderButton" type="submit">Place Order</button>
 </form>
 </section>
-
 <section id="admin" class="hidden">
 <h2 class="gold">Admin Panel</h2>
-
 <div id="adminLogin">
 <label>Admin Email</label>
 <input id="adminEmail" type="email">
@@ -116,27 +97,19 @@ hr{border-color:#444}
 <input id="adminPassword" type="password">
 <button onclick="loginAdmin()">Login</button>
 </div>
-
 <div id="adminPanel" class="hidden">
 <button class="secondary" onclick="logoutAdmin()">Logout</button>
-
 <hr>
 <h3 class="gold">Add / Edit Product</h3>
 <input id="productId" type="hidden">
-<label>Product Name</label>
-<input id="productName">
-<label>Category</label>
-<input id="productCategory">
-<label>Description</label>
-<textarea id="productDescription"></textarea>
-<label>Price</label>
-<input id="productPrice" type="number" min="1">
-<label>Product Photo</label>
-<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<label>Product Name</label><input id="productName">
+<label>Category</label><input id="productCategory">
+<label>Description</label><textarea id="productDescription"></textarea>
+<label>Price</label><input id="productPrice" type="number" min="1">
+<label>Product Photo</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
 <button onclick="saveProduct()">Save Product</button>
 <button class="secondary" onclick="clearProductForm()">Clear</button>
 <div id="adminProducts"></div>
-
 <hr>
 <h3 class="gold">Payment Account Details</h3>
 <label>EasyPaisa Title</label><input id="eTitle">
@@ -148,120 +121,61 @@ hr{border-color:#444}
 <label>Bank Title</label><input id="bTitle">
 <label>Bank Name</label><input id="bName">
 <label>Bank IBAN</label><input id="bIban">
-
-<label>WhatsApp Number (92...)</label>
-<input id="whatsappNumber" placeholder="923001234567">
+<label>WhatsApp Number (92...)</label><input id="whatsappNumber" placeholder="923001234567">
 <button onclick="saveSettings()">Save Settings</button>
-
 <hr>
 <h3 class="gold">Customer Orders</h3>
 <div id="adminOrders"></div>
 </div>
 </section>
 </div>
-
 <a id="whatsappButton" target="_blank" rel="noopener">WhatsApp Us</a>
-
 <script>
 const SUPABASE_URL="https://roglvrkvaxjfecusvlvx.supabase.co";
 const SUPABASE_KEY="sb_publishable__Vz3I4QnWbb3CeWyVpIOZw_BXPCZWav";
 const ADMIN_EMAIL="duckygaming039@gmail.com";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
 let products=[],cart=[],settings={},adminUser=null;
 const $=id=>document.getElementById(id);
-
-function safe(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-}
-function money(n){
-return "Rs. "+Number(n||0).toLocaleString("en-PK");
-}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(n){return "Rs. "+Number(n||0).toLocaleString("en-PK");}
 function show(id){
 document.querySelectorAll(".container section").forEach(s=>s.classList.add("hidden"));
 $(id).classList.remove("hidden");
 if(id==="cart")renderCart();
 if(id==="checkout")renderCheckout();
 }
-function total(){
-return cart.reduce((s,p)=>s+Number(p.price)*p.qty,0);
-}
-function updateCount(){
-$("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);
-}
+function total(){return cart.reduce((s,p)=>s+Number(p.price)*p.qty,0);}
+function updateCount(){$("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);}
 function addCart(id){
-let p=products.find(x=>x.id===id);
-if(!p)return;
-let item=cart.find(x=>x.id===id);
-if(item)item.qty++;
-else cart.push({...p,qty:1});
-updateCount();
-alert("Product added to cart.");
+let p=products.find(x=>x.id===id);if(!p)return;
+let item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({...p,qty:1});
+updateCount();alert("Product added to cart.");
 }
-function buyNow(id){
-let p=products.find(x=>x.id===id);
-if(!p)return;
-cart=[{...p,qty:1}];
-updateCount();
-show("checkout");
-}
+function buyNow(id){let p=products.find(x=>x.id===id);if(!p)return;cart=[{...p,qty:1}];updateCount();show("checkout");}
 function renderProducts(){
-if(!products.length){
-$("products").innerHTML="<p>No products available.</p>";
-return;
-}
-$("products").innerHTML=products.map(p=>`
-<div class="card">
-${p.image_url?`<img src="${safe(p.image_url)}">`:""}
-<h3>${safe(p.name)}</h3>
-<p>${safe(p.description||"")}</p>
-<div class="price">${money(p.price)}</div>
-<button onclick="buyNow('${p.id}')">Buy Now</button>
-<button class="secondary" onclick="addCart('${p.id}')">Add to Cart</button>
-</div>`).join("");
+if(!products.length){$("products").innerHTML="<p>No products available.</p>";return;}
+$("products").innerHTML=products.map(p=>`<div class="card">${p.image_url?`<img src="${safe(p.image_url)}" alt="${safe(p.name)}">`:""}<h3>${safe(p.name)}</h3><p>${safe(p.description||"")}</p><div class="price">${money(p.price)}</div><button onclick="buyNow('${p.id}')">Buy Now</button><button class="secondary" onclick="addCart('${p.id}')">Add to Cart</button></div>`).join("");
 }
 function renderCart(){
-if(!cart.length){
-$("cartItems").innerHTML="<p>Cart empty.</p>";
-$("cartTotal").textContent="";
-return;
-}
-$("cartItems").innerHTML=cart.map((p,i)=>`
-<div class="card">${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}
-<button class="secondary" onclick="removeCart(${i})">Remove</button></div>`).join("");
+if(!cart.length){$("cartItems").innerHTML="<p>Cart empty.</p>";$("cartTotal").textContent="";return;}
+$("cartItems").innerHTML=cart.map((p,i)=>`<div class="card">${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}<button class="secondary" onclick="removeCart(${i})">Remove</button></div>`).join("");
 $("cartTotal").textContent="Subtotal: "+money(total());
 }
-function removeCart(i){
-cart.splice(i,1);
-updateCount();
-renderCart();
-}
+function removeCart(i){cart.splice(i,1);updateCount();renderCart();}
 function renderCheckout(){
-if(!cart.length){
-$("checkoutItems").innerHTML="<p>Cart empty.</p>";
-$("checkoutSubtotal").textContent="";
-$("checkoutTotal").textContent="";
-return;
-}
-$("checkoutItems").innerHTML=cart.map(p=>
-`<p>${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</p>`).join("");
-$("checkoutSubtotal").textContent=money(total());
-$("checkoutTotal").textContent="Total before delivery: "+money(total());
+if(!cart.length){$("checkoutItems").innerHTML="<p>Cart empty.</p>";$("checkoutSubtotal").textContent="";$("checkoutTotal").textContent="";return;}
+$("checkoutItems").innerHTML=cart.map(p=>`<p>${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</p>`).join("");
+$("checkoutSubtotal").textContent=money(total());$("checkoutTotal").textContent="Total before delivery: "+money(total());
 }
 async function loadProducts(){
-const {data,error}=await db.from("products").select("*")
-.eq("is_active",true).order("created_at",{ascending:false});
+const {data,error}=await db.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
 if(error){$("products").textContent="Products error: "+error.message;return;}
-products=data||[];
-renderProducts();
+products=data||[];renderProducts();
 }
 async function loadSettings(){
 const {data,error}=await db.from("store_settings").select("*").eq("id",1).maybeSingle();
-if(error){console.log(error.message);return;}
-settings=data||{};
-updateWhatsAppButton();
+if(error){console.log(error.message);return;}settings=data||{};updateWhatsAppButton();
 }
 function updateWhatsAppButton(){
 let n=String(settings.whatsapp_number||"").replace(/\D/g,"");
@@ -278,271 +192,109 @@ if(method==="EasyPaisa"){title=settings.easypaisa_title;number=settings.easypais
 if(method==="JazzCash"){title=settings.jazzcash_title;number=settings.jazzcash_number;}
 if(method==="SadaPay"){title=settings.sadapay_title;number=settings.sadapay_number;}
 if(method==="Bank Account"){title=settings.bank_title;number=settings.bank_iban;bank=settings.bank_name;}
-$("accountDetails").innerHTML=method?`
-<div class="card"><b>${safe(method)}</b>
-<p>Account Title: ${safe(title||"Not added")}</p>
-<p>Account / Number: ${safe(number||"Not added")}</p>
-${bank?`<p>Bank: ${safe(bank)}</p>`:""}
-</div>`:"";
+$("accountDetails").innerHTML=method&&method!=="COD"?`<div class="card"><b>${safe(method)}</b><p>Account Title: ${safe(title||"Not added")}</p><p>Account / Number: ${safe(number||"Not added")}</p>${bank?`<p>Bank: ${safe(bank)}</p>`:""}</div>`:method==="COD"?`<div class="card"><b>Cash on Delivery</b><p>Payment cash mein parcel receive karte waqt karein.</p></div>`:"";
 }
 $("paymentMethod").addEventListener("change",paymentChanged);
-
 $("orderForm").addEventListener("submit",async e=>{
 e.preventDefault();
 if(!cart.length){alert("Please select a product.");return;}
-
-const name=$("customerName").value.trim();
-const phone=$("customerPhone").value.trim();
-const district=$("district").value.trim();
-const city=$("city").value.trim();
-const street=$("street").value.trim();
-const method=$("paymentMethod").value;
-
-if(!name||!phone||!district||!city||!street||!method){
-alert("Please complete all required fields.");return;
-}
-const digits=phone.replace(/\D/g,"");
-if(digits.length<10||digits.length>15){alert("Enter a valid mobile number.");return;}
-
-const btn=$("placeOrderButton");
-btn.disabled=true;
-btn.textContent="Please wait...";
-
+const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),district=$("district").value.trim(),city=$("city").value.trim(),street=$("street").value.trim(),method=$("paymentMethod").value;
+if(!name||!phone||!district||!city||!street||!method){alert("Please complete all required fields.");return;}
+const digits=phone.replace(/\D/g,"");if(digits.length<10||digits.length>15){alert("Enter a valid mobile number.");return;}
+const btn=$("placeOrderButton");btn.disabled=true;btn.textContent="Please wait...";
 try{
 let screenshotUrl=null;
 if(method!=="COD"){
 const file=$("paymentProof").files[0];
 if(!file)throw new Error("Payment screenshot is required.");
 if(file.size>5*1024*1024)throw new Error("Screenshot must be under 5MB.");
-if(!["image/jpeg","image/png","image/webp"].includes(file.type))
-throw new Error("Use JPG, PNG or WEBP.");
-
+if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use JPG, PNG or WEBP.");
 const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
 const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext;
-const {error:uploadError}=await db.storage.from("payment-proofs")
-.upload(path,file,{contentType:file.type});
-if(uploadError)throw uploadError;
-screenshotUrl=path;
+const {error:uploadError}=await db.storage.from("payment-proofs").upload(path,file,{contentType:file.type});
+if(uploadError)throw uploadError;screenshotUrl=path;
 }
-
-const subtotal=total();
-const address="District: "+district+", City: "+city+", Street: "+street;
-
-const order={
-customer_name:name,
-phone:phone,
-address:address,
-payment_method:method,
-payment_reference:null,
-subtotal:subtotal,
-delivery_fee:0,
-total:subtotal,
-payment_status:"Pending",
-status:"Pending",
-items:cart.map(p=>({
-id:p.id,name:p.name,price:Number(p.price),quantity:p.qty
-})),
-note:$("orderNote").value.trim(),
-payment_screenshot_url:screenshotUrl
-};
-
-const {data,error}=await db.from("orders").insert(order).select("id").single();
+const subtotal=total(),address="District: "+district+", City: "+city+", Street: "+street;
+const order={customer_name:name,phone:phone,address:address,payment_method:method,payment_reference:null,subtotal:subtotal,delivery_fee:0,total:subtotal,payment_status:"Pending",status:"Pending",items:cart.map(p=>({id:p.id,name:p.name,price:Number(p.price),quantity:p.qty})),note:$("orderNote").value.trim(),payment_screenshot_url:screenshotUrl};
+const {error}=await db.from("orders").insert(order);
 if(error)throw error;
-
-alert("Order successfully placed! Order ID: "+data.id);
-cart=[];
-updateCount();
-$("orderForm").reset();
-$("accountDetails").innerHTML="";
-$("proofArea").classList.add("hidden");
-show("home");
-}catch(error){
-console.error("Order error:",error);
-alert("Order place nahi hua: "+error.message);
-}finally{
-btn.disabled=false;
-btn.textContent="Place Order";
-}
+alert("Order successfully placed! Our team will confirm courier and delivery charges.");
+cart=[];updateCount();$("orderForm").reset();$("accountDetails").innerHTML="";$("proofArea").classList.add("hidden");show("home");
+}catch(error){console.error("Order error:",error);alert("Order place nahi hua: "+error.message);}
+finally{btn.disabled=false;btn.textContent="Place Order";}
 });
-
 async function loginAdmin(){
-const email=$("adminEmail").value.trim();
-const password=$("adminPassword").value;
-if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
-alert("Admin email incorrect.");return;
-}
+const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
+if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){alert("Admin email incorrect.");return;}
 const {data,error}=await db.auth.signInWithPassword({email,password});
 if(error){alert("Login failed: "+error.message);return;}
-adminUser=data.user;
-$("adminLogin").classList.add("hidden");
-$("adminPanel").classList.remove("hidden");
-await loadAdmin();
+adminUser=data.user;$("adminLogin").classList.add("hidden");$("adminPanel").classList.remove("hidden");await loadAdmin();
 }
-async function logoutAdmin(){
-await db.auth.signOut();
-adminUser=null;
-$("adminPanel").classList.add("hidden");
-$("adminLogin").classList.remove("hidden");
-}
-async function loadAdmin(){
-await loadSettings();
-fillSettings();
-await loadAdminProducts();
-await loadOrders();
-}
+async function logoutAdmin(){await db.auth.signOut();adminUser=null;$("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");}
+async function loadAdmin(){await loadSettings();fillSettings();await loadAdminProducts();await loadOrders();}
 function fillSettings(){
-$("eTitle").value=settings.easypaisa_title||"";
-$("eNumber").value=settings.easypaisa_number||"";
-$("jTitle").value=settings.jazzcash_title||"";
-$("jNumber").value=settings.jazzcash_number||"";
-$("sTitle").value=settings.sadapay_title||"";
-$("sNumber").value=settings.sadapay_number||"";
-$("bTitle").value=settings.bank_title||"";
-$("bName").value=settings.bank_name||"";
-$("bIban").value=settings.bank_iban||"";
-$("whatsappNumber").value=settings.whatsapp_number||"";
+$("eTitle").value=settings.easypaisa_title||"";$("eNumber").value=settings.easypaisa_number||"";
+$("jTitle").value=settings.jazzcash_title||"";$("jNumber").value=settings.jazzcash_number||"";
+$("sTitle").value=settings.sadapay_title||"";$("sNumber").value=settings.sadapay_number||"";
+$("bTitle").value=settings.bank_title||"";$("bName").value=settings.bank_name||"";
+$("bIban").value=settings.bank_iban||"";$("whatsappNumber").value=settings.whatsapp_number||"";
 }
 async function saveSettings(){
 let n=$("whatsappNumber").value.trim().replace(/\s/g,"");
-if(n&&!/^\+?[0-9]{10,15}$/.test(n)){
-alert("Enter correct WhatsApp number.");return;
-}
-const record={
-easypaisa_title:$("eTitle").value.trim(),
-easypaisa_number:$("eNumber").value.trim(),
-jazzcash_title:$("jTitle").value.trim(),
-jazzcash_number:$("jNumber").value.trim(),
-sadapay_title:$("sTitle").value.trim(),
-sadapay_number:$("sNumber").value.trim(),
-bank_title:$("bTitle").value.trim(),
-bank_name:$("bName").value.trim(),
-bank_iban:$("bIban").value.trim(),
-whatsapp_number:n
-};
+if(n&&!/^\+?[0-9]{10,15}$/.test(n)){alert("Enter correct WhatsApp number.");return;}
+const record={easypaisa_title:$("eTitle").value.trim(),easypaisa_number:$("eNumber").value.trim(),jazzcash_title:$("jTitle").value.trim(),jazzcash_number:$("jNumber").value.trim(),sadapay_title:$("sTitle").value.trim(),sadapay_number:$("sNumber").value.trim(),bank_title:$("bTitle").value.trim(),bank_name:$("bName").value.trim(),bank_iban:$("bIban").value.trim(),whatsapp_number:n};
 const {error}=await db.from("store_settings").update(record).eq("id",1);
-if(error){alert("Settings error: "+error.message);return;}
-await loadSettings();
-fillSettings();
-alert("Settings saved.");
+if(error){alert("Settings error: "+error.message);return;}await loadSettings();fillSettings();alert("Settings saved.");
 }
 async function saveProduct(){
-const id=$("productId").value;
-const name=$("productName").value.trim();
-const price=Number($("productPrice").value);
-if(!name||!Number.isFinite(price)||price<=0){
-alert("Enter product name and price.");return;
-}
-let imageUrl=null;
-const file=$("productImage").files[0];
+const id=$("productId").value,name=$("productName").value.trim(),price=Number($("productPrice").value);
+if(!name||!Number.isFinite(price)||price<=0){alert("Enter product name and price.");return;}
+let imageUrl=null;const file=$("productImage").files[0];
 if(file){
 if(file.size>5*1024*1024){alert("Photo must be under 5MB.");return;}
-const ext=file.name.split(".").pop().toLowerCase();
-const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext;
+const ext=file.name.split(".").pop().toLowerCase(),path=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext;
 const {error}=await db.storage.from("products").upload(path,file,{upsert:false});
 if(error){alert("Photo upload error: "+error.message);return;}
 imageUrl=db.storage.from("products").getPublicUrl(path).data.publicUrl;
 }
-const record={
-name,category:$("productCategory").value.trim(),
-description:$("productDescription").value.trim(),
-price,is_active:true
-};
+const record={name,category:$("productCategory").value.trim(),description:$("productDescription").value.trim(),price,is_active:true};
 if(imageUrl)record.image_url=imageUrl;
-const result=id
-?await db.from("products").update(record).eq("id",id)
-:await db.from("products").insert(record);
+const result=id?await db.from("products").update(record).eq("id",id):await db.from("products").insert(record);
 if(result.error){alert("Product error: "+result.error.message);return;}
-alert("Product saved.");
-clearProductForm();
-await loadProducts();
-await loadAdminProducts();
+alert("Product saved.");clearProductForm();await loadProducts();await loadAdminProducts();
 }
-function clearProductForm(){
-["productId","productName","productCategory","productDescription","productPrice","productImage"].forEach(id=>$(id).value="");
-}
+function clearProductForm(){["productId","productName","productCategory","productDescription","productPrice","productImage"].forEach(id=>$(id).value="");}
 async function loadAdminProducts(){
 const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
 if(error){$("adminProducts").textContent=error.message;return;}
-$("adminProducts").innerHTML=(data||[]).map(p=>`
-<div class="card"><b>${safe(p.name)}</b> — ${money(p.price)}
-<button onclick="editProduct('${p.id}')">Edit</button>
-<button class="secondary" onclick="deleteProduct('${p.id}')">Delete</button></div>`).join("");
+$("adminProducts").innerHTML=(data||[]).map(p=>`<div class="card"><b>${safe(p.name)}</b> — ${money(p.price)}<button onclick="editProduct('${p.id}')">Edit</button><button class="secondary" onclick="deleteProduct('${p.id}')">Delete</button></div>`).join("");
 }
 async function editProduct(id){
 const {data,error}=await db.from("products").select("*").eq("id",id).single();
 if(error){alert(error.message);return;}
-$("productId").value=data.id;
-$("productName").value=data.name||"";
-$("productCategory").value=data.category||"";
-$("productDescription").value=data.description||"";
-$("productPrice").value=data.price;
-show("admin");
+$("productId").value=data.id;$("productName").value=data.name||"";$("productCategory").value=data.category||"";$("productDescription").value=data.description||"";$("productPrice").value=data.price;show("admin");
 }
 async function deleteProduct(id){
 if(!confirm("Delete this product?"))return;
 const {error}=await db.from("products").delete().eq("id",id);
-if(error){alert(error.message);return;}
-await loadProducts();
-await loadAdminProducts();
+if(error){alert(error.message);return;}await loadProducts();await loadAdminProducts();
 }
-
 async function loadOrders(){
 const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
 if(error){$("adminOrders").textContent="Orders error: "+error.message;return;}
 if(!data?.length){$("adminOrders").innerHTML="<p>No orders yet.</p>";return;}
-
-$("adminOrders").innerHTML=data.map(o=>`
-<div class="card">
-<h3>Order #${safe(o.id)}</h3>
-<p>Customer: ${safe(o.customer_name)}</p>
-<p>Phone: ${safe(o.phone)}</p>
-<p>Address: ${safe(o.address)}</p>
-<p>Payment: ${safe(o.payment_method)}</p>
-<p>Payment Status: ${safe(o.payment_status)}</p>
-<p>Subtotal: ${money(o.subtotal)}</p>
-<p>Delivery: ${money(o.delivery_fee)}</p>
-<p><b>Grand Total: ${money(o.total)}</b></p>
-<p>Items: ${safe(JSON.stringify(o.items))}</p>
-<p>Note: ${safe(o.note)}</p>
-${o.payment_screenshot_url?`<p>Screenshot path: ${safe(o.payment_screenshot_url)}</p>`:""}
-<hr>
-<label>Courier Company</label>
-<input id="courier_${o.id}" value="${safe(o.courier_name||"")}" placeholder="Courier name">
-<label>Delivery Charges (PKR)</label>
-<input id="fee_${o.id}" type="number" min="0" value="${Number(o.delivery_fee||0)}">
-<label>Tracking Number</label>
-<input id="tracking_${o.id}" value="${safe(o.tracking_number||"")}">
-<label>Order Status</label>
-<select id="status_${o.id}">
-${["Pending","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
-</select>
-<button onclick="updateOrder('${o.id}')">Save Order / Delivery</button>
-</div>`).join("");
+$("adminOrders").innerHTML=data.map(o=>`<div class="card"><h3>Order #${safe(o.id)}</h3><p>Customer: ${safe(o.customer_name)}</p><p>Phone: ${safe(o.phone)}</p><p>Address: ${safe(o.address)}</p><p>Payment: ${safe(o.payment_method)}</p><p>Payment Status: ${safe(o.payment_status)}</p><p>Subtotal: ${money(o.subtotal)}</p><p>Delivery: ${money(o.delivery_fee)}</p><p><b>Grand Total: ${money(o.total)}</b></p><p>Items: ${safe(JSON.stringify(o.items))}</p><p>Note: ${safe(o.note)}</p>${o.payment_screenshot_url?`<p>Screenshot path: ${safe(o.payment_screenshot_url)}</p>`:""}<hr><label>Courier Company</label><input id="courier_${o.id}" value="${safe(o.courier_name||"")}" placeholder="Courier name"><label>Delivery Charges (PKR)</label><input id="fee_${o.id}" type="number" min="0" value="${Number(o.delivery_fee||0)}"><label>Tracking Number</label><input id="tracking_${o.id}" value="${safe(o.tracking_number||"")}"><label>Order Status</label><select id="status_${o.id}">${["Pending","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button onclick="updateOrder('${o.id}')">Save Order / Delivery</button></div>`).join("");
 }
-
 async function updateOrder(id){
-const fee=Number($("fee_"+id).value);
-if(!Number.isFinite(fee)||fee<0){alert("Invalid delivery charges.");return;}
-const {data:old,error:readError}=await db.from("orders")
-.select("subtotal").eq("id",id).single();
+const fee=Number($("fee_"+id).value);if(!Number.isFinite(fee)||fee<0){alert("Invalid delivery charges.");return;}
+const {data:old,error:readError}=await db.from("orders").select("subtotal").eq("id",id).single();
 if(readError){alert(readError.message);return;}
-const subtotal=Number(old.subtotal||0);
-const record={
-courier_name:$("courier_"+id).value.trim(),
-delivery_fee:fee,
-total:subtotal+fee,
-tracking_number:$("tracking_"+id).value.trim(),
-status:$("status_"+id).value
-};
+const subtotal=Number(old.subtotal||0),record={courier_name:$("courier_"+id).value.trim(),delivery_fee:fee,total:subtotal+fee,tracking_number:$("tracking_"+id).value.trim(),status:$("status_"+id).value};
 const {error}=await db.from("orders").update(record).eq("id",id);
 if(error){alert("Update error: "+error.message);return;}
-alert("Order and delivery charges updated.");
-await loadOrders();
+alert("Order and delivery charges updated.");await loadOrders();
 }
-
-loadSettings();
-loadProducts();
-if(location.hash==="#admin")show("admin");
+loadSettings();loadProducts();if(location.hash==="#admin")show("admin");
 </script>
 </body>
 </html>
