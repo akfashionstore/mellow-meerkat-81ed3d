@@ -3,29 +3,28 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AK Fashion Store</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+body{margin:0;background:#101010;color:white;font-family:Arial}
 header{background:#080808;padding:18px;text-align:center;border-bottom:2px solid #d4af37}
-h1,.gold{color:#d4af37}
-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px}
-button{background:#d4af37;color:#111;border:0;padding:11px 15px;border-radius:6px;font-weight:bold;cursor:pointer;margin:3px}
-button.secondary{background:#333;color:white}
+h1,.gold,label{color:#d4af37}
+nav{display:flex;justify-content:center;flex-wrap:wrap;padding:12px}
+button{background:#d4af37;color:#111;border:0;padding:11px 15px;border-radius:6px;font-weight:bold;margin:4px;cursor:pointer}
+.secondary{background:#333;color:white}
 input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;background:#222;color:white;border:1px solid #555;border-radius:6px}
-label{color:#d4af37}
 .container{max-width:1000px;margin:auto;padding:15px}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
-.card{background:#1c1c1c;border:1px solid #444;border-radius:9px;padding:12px;margin:10px 0}
+.card{background:#1c1c1c;border:1px solid #444;border-radius:9px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
 .card img{width:100%;height:190px;object-fit:cover;border-radius:6px}
 .price{color:#d4af37;font-size:19px;font-weight:bold}
 section{margin:15px 0}
 .hidden{display:none!important}
 .small{font-size:13px;color:#bbb}
-a{color:#d4af37}
-#whatsappButton{display:none;position:fixed;bottom:20px;right:15px;background:#25D366;color:white;padding:14px 18px;border-radius:30px;text-decoration:none;font-weight:bold;z-index:9999}
+hr{border-color:#444}
+#whatsappButton{display:none;position:fixed;bottom:20px;right:15px;background:#25D366;color:white;padding:14px 18px;border-radius:30px;text-decoration:none;font-weight:bold;z-index:99}
 </style>
 </head>
 <body>
@@ -39,13 +38,14 @@ a{color:#d4af37}
 <button onclick="show('home')">Home</button>
 <button onclick="show('cart')">Cart (<span id="cartCount">0</span>)</button>
 <button onclick="show('checkout')">Checkout</button>
+<button onclick="show('admin')">Admin</button>
 </nav>
 
 <div class="container">
 
 <section id="home">
 <h2 class="gold">Our Products</h2>
-<div id="products" class="products">Loading products...</div>
+<div id="products">Loading products...</div>
 </section>
 
 <section id="cart" class="hidden">
@@ -58,24 +58,31 @@ a{color:#d4af37}
 <section id="checkout" class="hidden">
 <h2 class="gold">Checkout</h2>
 <div id="checkoutItems"></div>
+
 <form id="orderForm">
 <label>Full Name *</label>
-<input id="customerName" required maxlength="100" placeholder="Your full name">
+<input id="customerName" required maxlength="100">
 
 <label>Mobile Number *</label>
 <input id="customerPhone" type="tel" required maxlength="20" placeholder="03XXXXXXXXX">
 
-<label>Complete Delivery Address *</label>
-<textarea id="customerAddress" required maxlength="500" placeholder="House, street, city, province"></textarea>
+<label>District *</label>
+<input id="district" required placeholder="Your District">
+
+<label>City *</label>
+<input id="city" required placeholder="Your City">
+
+<label>Street / House / Mohalla *</label>
+<textarea id="street" required placeholder="House number, street, mohalla"></textarea>
 
 <label>Payment Method *</label>
 <select id="paymentMethod" required>
 <option value="">Select Payment</option>
-<option value="EasyPaisa">EasyPaisa</option>
-<option value="JazzCash">JazzCash</option>
-<option value="SadaPay">SadaPay</option>
-<option value="Bank Account">Bank Account</option>
-<option value="COD">Cash on Delivery (COD)</option>
+<option>EasyPaisa</option>
+<option>JazzCash</option>
+<option>SadaPay</option>
+<option>Bank Account</option>
+<option>COD</option>
 </select>
 
 <div id="accountDetails"></div>
@@ -83,12 +90,18 @@ a{color:#d4af37}
 <div id="proofArea" class="hidden">
 <label>Payment Screenshot *</label>
 <input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp">
-<p class="small">Online payment ke liye screenshot zaroori hai. Maximum 5MB.</p>
+<p class="small">Maximum 5MB. Online payment only.</p>
 </div>
 
 <label>Order Note (Optional)</label>
-<textarea id="orderNote" maxlength="500"></textarea>
+<textarea id="orderNote"></textarea>
+
+<div class="card">
+<p>Product Subtotal: <b id="checkoutSubtotal"></b></p>
+<p>Delivery Charges: <b id="checkoutDelivery">Courier se confirm honge</b></p>
 <h3 id="checkoutTotal"></h3>
+</div>
+
 <button id="placeOrderButton" type="submit">Place Order</button>
 </form>
 </section>
@@ -111,12 +124,12 @@ a{color:#d4af37}
 <h3 class="gold">Add / Edit Product</h3>
 <input id="productId" type="hidden">
 <label>Product Name</label>
-<input id="productName" maxlength="150">
+<input id="productName">
 <label>Category</label>
 <input id="productCategory">
 <label>Description</label>
 <textarea id="productDescription"></textarea>
-<label>Price (PKR)</label>
+<label>Price</label>
 <input id="productPrice" type="number" min="1">
 <label>Product Photo</label>
 <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
@@ -126,45 +139,28 @@ a{color:#d4af37}
 
 <hr>
 <h3 class="gold">Payment Account Details</h3>
-<label>EasyPaisa Account Title</label>
-<input id="eTitle">
-<label>EasyPaisa Number</label>
-<input id="eNumber">
+<label>EasyPaisa Title</label><input id="eTitle">
+<label>EasyPaisa Number</label><input id="eNumber">
+<label>JazzCash Title</label><input id="jTitle">
+<label>JazzCash Number</label><input id="jNumber">
+<label>SadaPay Title</label><input id="sTitle">
+<label>SadaPay Number</label><input id="sNumber">
+<label>Bank Title</label><input id="bTitle">
+<label>Bank Name</label><input id="bName">
+<label>Bank IBAN</label><input id="bIban">
 
-<label>JazzCash Account Title</label>
-<input id="jTitle">
-<label>JazzCash Number</label>
-<input id="jNumber">
-
-<label>SadaPay Account Title</label>
-<input id="sTitle">
-<label>SadaPay Number</label>
-<input id="sNumber">
-
-<label>Bank Account Title</label>
-<input id="bTitle">
-<label>Bank Name</label>
-<input id="bName">
-<label>Bank IBAN / Account Number</label>
-<input id="bIban">
-
-<hr>
-<h3 class="gold">WhatsApp Setting</h3>
-<label>WhatsApp Number (country code ke saath)</label>
-<input id="whatsappNumber" type="tel" placeholder="Example: 923001234567">
-<p class="small">Pakistan number 03 se shuru ho to 92 ke saath likhein, shuru ka 0 hata dein.</p>
-
-<button onclick="saveSettings()">Save Payment & WhatsApp Details</button>
+<label>WhatsApp Number (92...)</label>
+<input id="whatsappNumber" placeholder="923001234567">
+<button onclick="saveSettings()">Save Settings</button>
 
 <hr>
 <h3 class="gold">Customer Orders</h3>
 <div id="adminOrders"></div>
 </div>
 </section>
-
 </div>
 
-<a id="whatsappButton" href="#" target="_blank" rel="noopener">WhatsApp Us</a>
+<a id="whatsappButton" target="_blank" rel="noopener">WhatsApp Us</a>
 
 <script>
 const SUPABASE_URL="https://roglvrkvaxjfecusvlvx.supabase.co";
@@ -172,11 +168,7 @@ const SUPABASE_KEY="sb_publishable__Vz3I4QnWbb3CeWyVpIOZw_BXPCZWav";
 const ADMIN_EMAIL="duckygaming039@gmail.com";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let products=[];
-let cart=[];
-let settings={};
-let adminUser=null;
-
+let products=[],cart=[],settings={},adminUser=null;
 const $=id=>document.getElementById(id);
 
 function safe(v){
@@ -194,10 +186,10 @@ if(id==="cart")renderCart();
 if(id==="checkout")renderCheckout();
 }
 function total(){
-return cart.reduce((sum,p)=>sum+Number(p.price)*p.qty,0);
+return cart.reduce((s,p)=>s+Number(p.price)*p.qty,0);
 }
 function updateCount(){
-$("cartCount").textContent=cart.reduce((sum,p)=>sum+p.qty,0);
+$("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);
 }
 function addCart(id){
 let p=products.find(x=>x.id===id);
@@ -206,7 +198,7 @@ let item=cart.find(x=>x.id===id);
 if(item)item.qty++;
 else cart.push({...p,qty:1});
 updateCount();
-alert("Product cart mein add ho gaya.");
+alert("Product added to cart.");
 }
 function buyNow(id){
 let p=products.find(x=>x.id===id);
@@ -217,12 +209,12 @@ show("checkout");
 }
 function renderProducts(){
 if(!products.length){
-$("products").innerHTML="<p>Abhi products available nahi hain.</p>";
+$("products").innerHTML="<p>No products available.</p>";
 return;
 }
 $("products").innerHTML=products.map(p=>`
 <div class="card">
-${p.image_url?`<img src="${safe(p.image_url)}" alt="${safe(p.name)}">`:""}
+${p.image_url?`<img src="${safe(p.image_url)}">`:""}
 <h3>${safe(p.name)}</h3>
 <p>${safe(p.description||"")}</p>
 <div class="price">${money(p.price)}</div>
@@ -232,16 +224,14 @@ ${p.image_url?`<img src="${safe(p.image_url)}" alt="${safe(p.name)}">`:""}
 }
 function renderCart(){
 if(!cart.length){
-$("cartItems").innerHTML="<p>Your cart is empty.</p>";
+$("cartItems").innerHTML="<p>Cart empty.</p>";
 $("cartTotal").textContent="";
 return;
 }
 $("cartItems").innerHTML=cart.map((p,i)=>`
-<div class="card">
-${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}
-<button class="secondary" onclick="removeCart(${i})">Remove</button>
-</div>`).join("");
-$("cartTotal").textContent="Total: "+money(total());
+<div class="card">${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}
+<button class="secondary" onclick="removeCart(${i})">Remove</button></div>`).join("");
+$("cartTotal").textContent="Subtotal: "+money(total());
 }
 function removeCart(i){
 cart.splice(i,1);
@@ -250,73 +240,47 @@ renderCart();
 }
 function renderCheckout(){
 if(!cart.length){
-$("checkoutItems").innerHTML="<p>Cart empty hai. Pehle product select karein.</p>";
+$("checkoutItems").innerHTML="<p>Cart empty.</p>";
+$("checkoutSubtotal").textContent="";
 $("checkoutTotal").textContent="";
 return;
 }
-$("checkoutItems").innerHTML=cart.map(p=>`
-<p>${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</p>`).join("");
-$("checkoutTotal").textContent="Total: "+money(total());
+$("checkoutItems").innerHTML=cart.map(p=>
+`<p>${safe(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</p>`).join("");
+$("checkoutSubtotal").textContent=money(total());
+$("checkoutTotal").textContent="Total before delivery: "+money(total());
 }
 async function loadProducts(){
-let {data,error}=await db.from("products").select("*")
+const {data,error}=await db.from("products").select("*")
 .eq("is_active",true).order("created_at",{ascending:false});
-if(error){
-$("products").textContent="Products error: "+error.message;
-return;
-}
+if(error){$("products").textContent="Products error: "+error.message;return;}
 products=data||[];
 renderProducts();
 }
 async function loadSettings(){
-let {data,error}=await db.from("store_settings").select("*").eq("id",1).maybeSingle();
-if(error){
-console.error(error.message);
-return;
-}
+const {data,error}=await db.from("store_settings").select("*").eq("id",1).maybeSingle();
+if(error){console.log(error.message);return;}
 settings=data||{};
 updateWhatsAppButton();
 }
 function updateWhatsAppButton(){
-let number=String(settings.whatsapp_number||"").replace(/\D/g,"");
-let btn=$("whatsappButton");
-if(!number){
-btn.style.display="none";
-btn.removeAttribute("href");
-return;
-}
-btn.href="https://wa.me/"+number+"?text="+encodeURIComponent("Assalam o Alaikum, mujhe AK Fashion Store se maloomat chahiye.");
-btn.style.display="block";
+let n=String(settings.whatsapp_number||"").replace(/\D/g,"");
+if(!n){$("whatsappButton").style.display="none";return;}
+$("whatsappButton").href="https://wa.me/"+n+"?text="+encodeURIComponent("Assalam o Alaikum, AK Fashion Store.");
+$("whatsappButton").style.display="block";
 }
 function paymentChanged(){
 let method=$("paymentMethod").value;
-let proof=$("proofArea");
-let details=$("accountDetails");
-
-proof.classList.toggle("hidden",!method||method==="COD");
+$("proofArea").classList.toggle("hidden",!method||method==="COD");
 $("paymentProof").required=!!method&&method!=="COD";
-
-if(method==="COD"){
-details.innerHTML="<div class='card'>Cash on Delivery select kiya hai. Payment parcel milne par karein.</div>";
-return;
-}
 let title="",number="",bank="";
-if(method==="EasyPaisa"){
-title=settings.easypaisa_title;number=settings.easypaisa_number;
-}
-if(method==="JazzCash"){
-title=settings.jazzcash_title;number=settings.jazzcash_number;
-}
-if(method==="SadaPay"){
-title=settings.sadapay_title;number=settings.sadapay_number;
-}
-if(method==="Bank Account"){
-title=settings.bank_title;number=settings.bank_iban;bank=settings.bank_name;
-}
-details.innerHTML=method?`
-<div class="card">
-<b>${safe(method)}</b>
-<p>Account Title: ${safe(title||"Admin se details update karwain")}</p>
+if(method==="EasyPaisa"){title=settings.easypaisa_title;number=settings.easypaisa_number;}
+if(method==="JazzCash"){title=settings.jazzcash_title;number=settings.jazzcash_number;}
+if(method==="SadaPay"){title=settings.sadapay_title;number=settings.sadapay_number;}
+if(method==="Bank Account"){title=settings.bank_title;number=settings.bank_iban;bank=settings.bank_name;}
+$("accountDetails").innerHTML=method?`
+<div class="card"><b>${safe(method)}</b>
+<p>Account Title: ${safe(title||"Not added")}</p>
 <p>Account / Number: ${safe(number||"Not added")}</p>
 ${bank?`<p>Bank: ${safe(bank)}</p>`:""}
 </div>`:"";
@@ -325,60 +289,44 @@ $("paymentMethod").addEventListener("change",paymentChanged);
 
 $("orderForm").addEventListener("submit",async e=>{
 e.preventDefault();
-
-if(!cart.length){
-alert("Pehle product select karein.");
-return;
-}
+if(!cart.length){alert("Please select a product.");return;}
 
 const name=$("customerName").value.trim();
 const phone=$("customerPhone").value.trim();
-const address=$("customerAddress").value.trim();
+const district=$("district").value.trim();
+const city=$("city").value.trim();
+const street=$("street").value.trim();
 const method=$("paymentMethod").value;
 
-if(!name||!phone||!address||!method){
-alert("Name, mobile number, address aur payment method sab bharna zaroori hai.");
-return;
+if(!name||!phone||!district||!city||!street||!method){
+alert("Please complete all required fields.");return;
 }
-
 const digits=phone.replace(/\D/g,"");
-if(digits.length<10||digits.length>15){
-alert("Sahi mobile number likhein.");
-return;
-}
+if(digits.length<10||digits.length>15){alert("Enter a valid mobile number.");return;}
 
+const btn=$("placeOrderButton");
+btn.disabled=true;
+btn.textContent="Please wait...";
+
+try{
 let screenshotUrl=null;
-
 if(method!=="COD"){
 const file=$("paymentProof").files[0];
-if(!file){
-alert("Online payment ke liye payment screenshot upload karein.");
-return;
-}
-if(file.size>5*1024*1024){
-alert("Screenshot 5MB se chhota hona chahiye.");
-return;
-}
-if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-alert("Screenshot JPG, PNG ya WEBP format mein hona chahiye.");
-return;
-}
+if(!file)throw new Error("Payment screenshot is required.");
+if(file.size>5*1024*1024)throw new Error("Screenshot must be under 5MB.");
+if(!["image/jpeg","image/png","image/webp"].includes(file.type))
+throw new Error("Use JPG, PNG or WEBP.");
 
 const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
 const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext;
-
 const {error:uploadError}=await db.storage.from("payment-proofs")
-.upload(path,file,{contentType:file.type,upsert:false});
-
-if(uploadError){
-alert("Screenshot upload error: "+uploadError.message);
-return;
-}
+.upload(path,file,{contentType:file.type});
+if(uploadError)throw uploadError;
 screenshotUrl=path;
 }
 
-$("placeOrderButton").disabled=true;
-$("placeOrderButton").textContent="Please wait...";
+const subtotal=total();
+const address="District: "+district+", City: "+city+", Street: "+street;
 
 const order={
 customer_name:name,
@@ -386,46 +334,45 @@ phone:phone,
 address:address,
 payment_method:method,
 payment_reference:null,
-note:$("orderNote").value.trim(),
-items:cart.map(p=>({
-id:p.id,name:p.name,price:p.price,quantity:p.qty
-})),
-total:total(),
+subtotal:subtotal,
+delivery_fee:0,
+total:subtotal,
+payment_status:"Pending",
 status:"Pending",
+items:cart.map(p=>({
+id:p.id,name:p.name,price:Number(p.price),quantity:p.qty
+})),
+note:$("orderNote").value.trim(),
 payment_screenshot_url:screenshotUrl
 };
 
-const {error}=await db.from("orders").insert([order]);
+const {data,error}=await db.from("orders").insert(order).select("id").single();
+if(error)throw error;
 
-$("placeOrderButton").disabled=false;
-$("placeOrderButton").textContent="Place Order";
-
-if(error){
-alert("Order place nahi hua: "+error.message);
-return;
-}
-
-alert("Order successfully place ho gaya. Shukriya!");
+alert("Order successfully placed! Order ID: "+data.id);
 cart=[];
 updateCount();
 $("orderForm").reset();
 $("accountDetails").innerHTML="";
 $("proofArea").classList.add("hidden");
 show("home");
+}catch(error){
+console.error("Order error:",error);
+alert("Order place nahi hua: "+error.message);
+}finally{
+btn.disabled=false;
+btn.textContent="Place Order";
+}
 });
 
 async function loginAdmin(){
 const email=$("adminEmail").value.trim();
 const password=$("adminPassword").value;
 if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
-alert("Admin email incorrect.");
-return;
+alert("Admin email incorrect.");return;
 }
 const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){
-alert("Login failed: "+error.message);
-return;
-}
+if(error){alert("Login failed: "+error.message);return;}
 adminUser=data.user;
 $("adminLogin").classList.add("hidden");
 $("adminPanel").classList.remove("hidden");
@@ -456,10 +403,9 @@ $("bIban").value=settings.bank_iban||"";
 $("whatsappNumber").value=settings.whatsapp_number||"";
 }
 async function saveSettings(){
-const number=$("whatsappNumber").value.trim().replace(/\s/g,"");
-if(number&&!/^\+?[0-9]{10,15}$/.test(number)){
-alert("WhatsApp number sahi format mein likhein. Example: 923001234567");
-return;
+let n=$("whatsappNumber").value.trim().replace(/\s/g,"");
+if(n&&!/^\+?[0-9]{10,15}$/.test(n)){
+alert("Enter correct WhatsApp number.");return;
 }
 const record={
 easypaisa_title:$("eTitle").value.trim(),
@@ -471,100 +417,60 @@ sadapay_number:$("sNumber").value.trim(),
 bank_title:$("bTitle").value.trim(),
 bank_name:$("bName").value.trim(),
 bank_iban:$("bIban").value.trim(),
-whatsapp_number:number
+whatsapp_number:n
 };
 const {error}=await db.from("store_settings").update(record).eq("id",1);
-if(error){
-alert("Settings save error: "+error.message);
-return;
-}
+if(error){alert("Settings error: "+error.message);return;}
 await loadSettings();
 fillSettings();
-alert("Payment aur WhatsApp details save ho gayi hain.");
+alert("Settings saved.");
 }
 async function saveProduct(){
 const id=$("productId").value;
 const name=$("productName").value.trim();
 const price=Number($("productPrice").value);
-
 if(!name||!Number.isFinite(price)||price<=0){
-alert("Product name aur sahi price likhein.");
-return;
+alert("Enter product name and price.");return;
 }
-
 let imageUrl=null;
 const file=$("productImage").files[0];
-
 if(file){
-if(file.size>5*1024*1024){
-alert("Photo 5MB se chhoti honi chahiye.");
-return;
-}
-if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
-alert("JPG, PNG, WEBP ya GIF photo select karein.");
-return;
-}
-const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":file.type==="image/gif"?"gif":"jpg";
+if(file.size>5*1024*1024){alert("Photo must be under 5MB.");return;}
+const ext=file.name.split(".").pop().toLowerCase();
 const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+ext;
-const {error:uploadError}=await db.storage.from("products")
-.upload(path,file,{upsert:false});
-if(uploadError){
-alert("Photo upload error: "+uploadError.message);
-return;
-}
+const {error}=await db.storage.from("products").upload(path,file,{upsert:false});
+if(error){alert("Photo upload error: "+error.message);return;}
 imageUrl=db.storage.from("products").getPublicUrl(path).data.publicUrl;
 }
-
 const record={
-name,
-category:$("productCategory").value.trim(),
+name,category:$("productCategory").value.trim(),
 description:$("productDescription").value.trim(),
-price,
-is_active:true
+price,is_active:true
 };
 if(imageUrl)record.image_url=imageUrl;
-
 const result=id
 ?await db.from("products").update(record).eq("id",id)
-:await db.from("products").insert([record]);
-
-if(result.error){
-alert("Product save error: "+result.error.message);
-return;
-}
-alert("Product save ho gaya.");
+:await db.from("products").insert(record);
+if(result.error){alert("Product error: "+result.error.message);return;}
+alert("Product saved.");
 clearProductForm();
 await loadProducts();
 await loadAdminProducts();
 }
 function clearProductForm(){
-$("productId").value="";
-$("productName").value="";
-$("productCategory").value="";
-$("productDescription").value="";
-$("productPrice").value="";
-$("productImage").value="";
+["productId","productName","productCategory","productDescription","productPrice","productImage"].forEach(id=>$(id).value="");
 }
 async function loadAdminProducts(){
 const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
-if(error){
-$("adminProducts").textContent=error.message;
-return;
-}
+if(error){$("adminProducts").textContent=error.message;return;}
 $("adminProducts").innerHTML=(data||[]).map(p=>`
-<div class="card">
-<b>${safe(p.name)}</b> — ${money(p.price)}
-<br>
+<div class="card"><b>${safe(p.name)}</b> — ${money(p.price)}
 <button onclick="editProduct('${p.id}')">Edit</button>
-<button class="secondary" onclick="deleteProduct('${p.id}')">Delete</button>
-</div>`).join("");
+<button class="secondary" onclick="deleteProduct('${p.id}')">Delete</button></div>`).join("");
 }
 async function editProduct(id){
 const {data,error}=await db.from("products").select("*").eq("id",id).single();
-if(error||!data){
-alert("Product load nahi hua.");
-return;
-}
+if(error){alert(error.message);return;}
 $("productId").value=data.id;
 $("productName").value=data.name||"";
 $("productCategory").value=data.category||"";
@@ -573,73 +479,69 @@ $("productPrice").value=data.price;
 show("admin");
 }
 async function deleteProduct(id){
-if(!confirm("Kya ye product delete karna hai?"))return;
+if(!confirm("Delete this product?"))return;
 const {error}=await db.from("products").delete().eq("id",id);
-if(error){
-alert("Delete error: "+error.message);
-return;
-}
+if(error){alert(error.message);return;}
 await loadProducts();
 await loadAdminProducts();
 }
+
 async function loadOrders(){
 const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
-if(error){
-$("adminOrders").textContent="Orders error: "+error.message;
-return;
-}
-if(!data?.length){
-$("adminOrders").innerHTML="<p>Abhi orders nahi hain.</p>";
-return;
-}
-let html="";
-for(const o of data){
-let proof="";
-if(o.payment_screenshot_url){
-const {data:link}=await db.storage.from("payment-proofs")
-.createSignedUrl(o.payment_screenshot_url,3600);
-if(link?.signedUrl){
-proof=`<p><a href="${safe(link.signedUrl)}" target="_blank" rel="noopener">View Payment Screenshot</a></p>`;
-}
-}
-html+=`
+if(error){$("adminOrders").textContent="Orders error: "+error.message;return;}
+if(!data?.length){$("adminOrders").innerHTML="<p>No orders yet.</p>";return;}
+
+$("adminOrders").innerHTML=data.map(o=>`
 <div class="card">
 <h3>Order #${safe(o.id)}</h3>
 <p>Customer: ${safe(o.customer_name)}</p>
 <p>Phone: ${safe(o.phone)}</p>
 <p>Address: ${safe(o.address)}</p>
 <p>Payment: ${safe(o.payment_method)}</p>
-<p>Total: ${money(o.total)}</p>
-<p>Status: ${safe(o.status)}</p>
+<p>Payment Status: ${safe(o.payment_status)}</p>
+<p>Subtotal: ${money(o.subtotal)}</p>
+<p>Delivery: ${money(o.delivery_fee)}</p>
+<p><b>Grand Total: ${money(o.total)}</b></p>
 <p>Items: ${safe(JSON.stringify(o.items))}</p>
-${proof}
-<label>Update Status</label>
-<select id="status_${safe(o.id)}">
-<option>Pending</option>
-<option>Confirmed</option>
-<option>Dispatched</option>
-<option>Delivered</option>
-<option>Cancelled</option>
+<p>Note: ${safe(o.note)}</p>
+${o.payment_screenshot_url?`<p>Screenshot path: ${safe(o.payment_screenshot_url)}</p>`:""}
+<hr>
+<label>Courier Company</label>
+<input id="courier_${o.id}" value="${safe(o.courier_name||"")}" placeholder="Courier name">
+<label>Delivery Charges (PKR)</label>
+<input id="fee_${o.id}" type="number" min="0" value="${Number(o.delivery_fee||0)}">
+<label>Tracking Number</label>
+<input id="tracking_${o.id}" value="${safe(o.tracking_number||"")}">
+<label>Order Status</label>
+<select id="status_${o.id}">
+${["Pending","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
 </select>
-<button onclick="updateOrder('${o.id}')">Update Order</button>
-</div>`;
+<button onclick="updateOrder('${o.id}')">Save Order / Delivery</button>
+</div>`).join("");
 }
-$("adminOrders").innerHTML=html;
-}
+
 async function updateOrder(id){
-const status=$("status_"+id).value;
-const {error}=await db.from("orders").update({status}).eq("id",id);
-if(error){
-alert("Status update error: "+error.message);
-return;
-}
-alert("Order status updated.");
+const fee=Number($("fee_"+id).value);
+if(!Number.isFinite(fee)||fee<0){alert("Invalid delivery charges.");return;}
+const {data:old,error:readError}=await db.from("orders")
+.select("subtotal").eq("id",id).single();
+if(readError){alert(readError.message);return;}
+const subtotal=Number(old.subtotal||0);
+const record={
+courier_name:$("courier_"+id).value.trim(),
+delivery_fee:fee,
+total:subtotal+fee,
+tracking_number:$("tracking_"+id).value.trim(),
+status:$("status_"+id).value
+};
+const {error}=await db.from("orders").update(record).eq("id",id);
+if(error){alert("Update error: "+error.message);return;}
+alert("Order and delivery charges updated.");
 await loadOrders();
 }
 
 loadSettings();
 loadProducts();
-
 if(location.hash==="#admin")show("admin");
 </script>
 </body>
