@@ -36,7 +36,6 @@ hr{border-color:#444}
 <button onclick="show('home')">Home</button>
 <button onclick="show('cart')">Cart (<span id="cartCount">0</span>)</button>
 <button onclick="show('checkout')">Checkout</button>
-<button onclick="show('admin')">Admin</button>
 </nav>
 <div class="container">
 <section id="home">
@@ -140,6 +139,7 @@ const $=id=>document.getElementById(id);
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(n){return "Rs. "+Number(n||0).toLocaleString("en-PK");}
 function show(id){
+if(id==="admin"&&!adminUser&&new URLSearchParams(location.search).get("owner")!=="akfashionstore"){alert("Page not found.");return;}
 document.querySelectorAll(".container section").forEach(s=>s.classList.add("hidden"));
 $(id).classList.remove("hidden");
 if(id==="cart")renderCart();
@@ -294,7 +294,7 @@ const {error}=await db.from("orders").update(record).eq("id",id);
 if(error){alert("Update error: "+error.message);return;}
 alert("Order and delivery charges updated.");await loadOrders();
 }
-loadSettings();loadProducts();if(location.hash==="#admin")show("admin");
+loadSettings();loadProducts();if(new URLSearchParams(location.search).get("owner")==="akfashionstore")show("admin");
 </script>
 </body>
 </html>
