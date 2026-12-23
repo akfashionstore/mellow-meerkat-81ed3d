@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,15 +74,16 @@ hr{border-color:#444}
 </select>
 <div id="accountDetails"></div>
 <div id="proofArea" class="hidden">
-<label>Payment Screenshot *</label>
+<label>Product Payment Screenshot *</label>
 <input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp">
-<p class="small">Maximum 5MB. Online payment only.</p>
+<p class="small">Maximum 5MB. Required when paying for the product online.</p>
 </div>
+<div id="codDeliveryInfo" class="card hidden"><b>Cash on Delivery + Advance Delivery Fee</b><p>Product ki payment parcel milne par cash mein karein. Courier charges order confirm hone ke baad WhatsApp par bataye jayenge. Delivery fee advance EasyPaisa, JazzCash, SadaPay ya Bank Account se pay karni hogi. Payment receipt WhatsApp par bhejein. Delivery fee receive hone ke baad parcel dispatch hoga.</p></div>
 <label>Order Note (Optional)</label>
 <textarea id="orderNote"></textarea>
 <div class="card">
 <p>Product Subtotal: <b id="checkoutSubtotal"></b></p>
-<p>Delivery Charges: <b id="checkoutDelivery">Courier se confirm honge</b></p>
+<p>Delivery Charges: <b id="checkoutDelivery">Courier se confirm honge; COD par advance</b></p>
 <h3 id="checkoutTotal"></h3>
 </div>
 <button id="placeOrderButton" type="submit">Place Order</button>
@@ -186,6 +188,7 @@ $("whatsappButton").style.display="block";
 function paymentChanged(){
 let method=$("paymentMethod").value;
 $("proofArea").classList.toggle("hidden",!method||method==="COD");
+$("codDeliveryInfo").classList.toggle("hidden",method!=="COD");
 $("paymentProof").required=!!method&&method!=="COD";
 let title="",number="",bank="";
 if(method==="EasyPaisa"){title=settings.easypaisa_title;number=settings.easypaisa_number;}
@@ -215,10 +218,10 @@ const {error:uploadError}=await db.storage.from("payment-proofs").upload(path,fi
 if(uploadError)throw uploadError;screenshotUrl=path;
 }
 const subtotal=total(),address="District: "+district+", City: "+city+", Street: "+street;
-const order={customer_name:name,phone:phone,address:address,payment_method:method,payment_reference:null,subtotal:subtotal,delivery_fee:0,total:subtotal,payment_status:"Pending",status:"Pending",items:cart.map(p=>({id:p.id,name:p.name,price:Number(p.price),quantity:p.qty})),note:$("orderNote").value.trim(),payment_screenshot_url:screenshotUrl};
+const order={customer_name:name,phone:phone,address:address,payment_method:method,payment_reference:null,subtotal:subtotal,delivery_fee:0,total:subtotal,payment_status:method==="COD"?"Delivery Fee Pending":"Payment Pending Verification",status:"Pending",items:cart.map(p=>({id:p.id,name:p.name,price:Number(p.price),quantity:p.qty})),note:$("orderNote").value.trim(),payment_screenshot_url:screenshotUrl};
 const {error}=await db.from("orders").insert(order);
 if(error)throw error;
-alert("Order successfully placed! Our team will confirm courier and delivery charges.");
+alert(method==="COD"?"Order placed! Product ki payment parcel milne par hogi. Courier fee WhatsApp par confirm hogi; delivery fee advance pay karne ke baad parcel dispatch hoga.":"Order successfully placed! Our team will verify product payment and confirm courier charges.");
 cart=[];updateCount();$("orderForm").reset();$("accountDetails").innerHTML="";$("proofArea").classList.add("hidden");show("home");
 }catch(error){console.error("Order error:",error);alert("Order place nahi hua: "+error.message);}
 finally{btn.disabled=false;btn.textContent="Place Order";}
@@ -283,13 +286,13 @@ async function loadOrders(){
 const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
 if(error){$("adminOrders").textContent="Orders error: "+error.message;return;}
 if(!data?.length){$("adminOrders").innerHTML="<p>No orders yet.</p>";return;}
-$("adminOrders").innerHTML=data.map(o=>`<div class="card"><h3>Order #${safe(o.id)}</h3><p>Customer: ${safe(o.customer_name)}</p><p>Phone: ${safe(o.phone)}</p><p>Address: ${safe(o.address)}</p><p>Payment: ${safe(o.payment_method)}</p><p>Payment Status: ${safe(o.payment_status)}</p><p>Subtotal: ${money(o.subtotal)}</p><p>Delivery: ${money(o.delivery_fee)}</p><p><b>Grand Total: ${money(o.total)}</b></p><p>Items: ${safe(JSON.stringify(o.items))}</p><p>Note: ${safe(o.note)}</p>${o.payment_screenshot_url?`<p>Screenshot path: ${safe(o.payment_screenshot_url)}</p>`:""}<hr><label>Courier Company</label><input id="courier_${o.id}" value="${safe(o.courier_name||"")}" placeholder="Courier name"><label>Delivery Charges (PKR)</label><input id="fee_${o.id}" type="number" min="0" value="${Number(o.delivery_fee||0)}"><label>Tracking Number</label><input id="tracking_${o.id}" value="${safe(o.tracking_number||"")}"><label>Order Status</label><select id="status_${o.id}">${["Pending","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button onclick="updateOrder('${o.id}')">Save Order / Delivery</button></div>`).join("");
+$("adminOrders").innerHTML=data.map(o=>`<div class="card"><h3>Order #${safe(o.id)}</h3><p>Customer: ${safe(o.customer_name)}</p><p>Phone: ${safe(o.phone)}</p><p>Address: ${safe(o.address)}</p><p>Payment: ${safe(o.payment_method)}</p><p>Payment Status: ${safe(o.payment_status)}</p><p>Subtotal: ${money(o.subtotal)}</p><p>Delivery: ${money(o.delivery_fee)}</p><p><b>Grand Total: ${money(o.total)}</b></p><p>Items: ${safe(JSON.stringify(o.items))}</p><p>Note: ${safe(o.note)}</p>${o.payment_screenshot_url?`<p>Screenshot path: ${safe(o.payment_screenshot_url)}</p>`:""}<hr><label>Courier Company</label><input id="courier_${o.id}" value="${safe(o.courier_name||"")}" placeholder="Courier name"><label>Delivery Charges (PKR)</label><input id="fee_${o.id}" type="number" min="0" value="${Number(o.delivery_fee||0)}"><label>Tracking Number</label><input id="tracking_${o.id}" value="${safe(o.tracking_number||"")}"><label>Payment / Delivery Fee Status</label><select id="paystatus_${o.id}">${["Pending","Payment Pending Verification","Delivery Fee Pending","Delivery Fee Received","Paid","Verified","Refunded"].map(s=>`<option ${o.payment_status===s?"selected":""}>${s}</option>`).join("")}</select><label>Order Status</label><select id="status_${o.id}">${["Pending","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button onclick="updateOrder('${o.id}')">Save Order / Delivery</button></div>`).join("");
 }
 async function updateOrder(id){
 const fee=Number($("fee_"+id).value);if(!Number.isFinite(fee)||fee<0){alert("Invalid delivery charges.");return;}
 const {data:old,error:readError}=await db.from("orders").select("subtotal").eq("id",id).single();
 if(readError){alert(readError.message);return;}
-const subtotal=Number(old.subtotal||0),record={courier_name:$("courier_"+id).value.trim(),delivery_fee:fee,total:subtotal+fee,tracking_number:$("tracking_"+id).value.trim(),status:$("status_"+id).value};
+const subtotal=Number(old.subtotal||0),record={courier_name:$("courier_"+id).value.trim(),delivery_fee:fee,total:subtotal+fee,tracking_number:$("tracking_"+id).value.trim(),payment_status:$("paystatus_"+id).value,status:$("status_"+id).value};
 const {error}=await db.from("orders").update(record).eq("id",id);
 if(error){alert("Update error: "+error.message);return;}
 alert("Order and delivery charges updated.");await loadOrders();
